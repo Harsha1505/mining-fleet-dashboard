@@ -12,7 +12,7 @@ st.caption("IoT-Integrated Mining Fleet - Live Ready Architecture | Realistic Op
 st.markdown("---")
 
 # Mode selection
-mode = st.radio("Select Operation Mode:", ["Live Sensor Mode (Default - No Fake Data)", "Demo Simulation Mode"], index=0, horizontal=True)
+mode = st.radio("Select Operation Mode:", ["Live Sensor Mode (Default)", "Demo Simulation Mode"], index=0, horizontal=True)
 is_demo = "Demo" in mode
 
 def get_demo_data():
@@ -92,7 +92,7 @@ def render_mine():
 
 # LIVE MODE
 if not is_demo:
-    st.info("LIVE MODE ACTIVE: Waiting for ESP32 / Sensors - No fake data will be shown")
+    st.info("LIVE MODE ACTIVE: Waiting for ESP32 / Sensors")
     render_mine()
     st.markdown('<div style="text-align:center;padding:25px;background:#fff3e0;border-radius:14px;border:2px dashed #ff9800;"><h3>Waiting for Actual Sensor Data...</h3><p>Decision Support System: STANDBY MODE</p></div>', unsafe_allow_html=True)
     
