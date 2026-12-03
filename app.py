@@ -11,6 +11,8 @@ st.set_page_config(page_title="Mining Fleet Dashboard", page_icon="⛏", layout=
 
 st.markdown("""
 <style>
+    .top-title { background: linear-gradient(90deg, #0A2F5C 0%, #123C73 50%, #1E4A8A 100%); padding: 16px 25px; border-radius: 0 0 16px 16px; color: white; border-bottom: 3px solid #FF6B35; box-shadow: 0 4px 20px rgba(0,0,0,0.5); margin: -75px -75px 15px -75px; }
+
     .stApp { background: linear-gradient(135deg, #0A1929 0%, #0F2F4F 100%); }
     .main-header {
         background: linear-gradient(90deg, #0A2F5C 0%, #123C73 100%);
@@ -28,28 +30,45 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# HEADER - Normal like before, but with dynamic ESP32 status
+# TITLE ON TOP - Broad header
+mode_check = st.session_state.get('mode_temp', 0)
+# ESP32 Status for top header
+# Default red, will update after mode selection
+top_esp32_html = '<div style="font-size:12px; background:#7A1F2A; padding:6px 14px; border-radius:20px; border:1px solid #FF4D5A; color:white;">🔴 Not Connected - Waiting for ESP32</div>'
+
+st.markdown(f"""
+<div style="background: linear-gradient(90deg, #081E3A 0%, #0A2F5C 30%, #123C73 70%, #1A4A8A 100%); padding: 20px 30px; border-radius: 14px; color: white; border: 2px solid #1E4A8A; border-left: 6px solid #FF6B35; box-shadow: 0 6px 25px rgba(0,0,0,0.5); margin-bottom: 18px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <div style="font-size:28px; font-weight:900; letter-spacing:0.5px; display:flex; align-items:center; gap:12px;">
+                <span style="font-size:32px;">⛏</span> Mining Fleet Optimization Dashboard
+            </div>
+            <div style="font-size:13px; margin-top:5px; color:#A8C6F0; letter-spacing:0.3px;">IoT-Integrated Mining Fleet - Live Ready Architecture | Realistic Operations | Sunset Mine Model</div>
+        </div>
+        <div style="text-align:right;">
+            <div id="esp32-top-status">{top_esp32_html}</div>
+            <div style="font-size:10px; margin-top:8px; color:#8AB4F8;">Prototype - Sensor Setup & Working</div>
+        </div>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
 mode = st.radio("Select Operation Mode:", ["Live Sensor Mode (Default)", "Demo Simulation Mode"], index=0, horizontal=True)
 is_demo = "Demo" in mode
 
-# ESP32 Status Logic
+# Update ESP32 badge below title via second header status line
 if is_demo:
-    esp32_status_html = '<div style="font-size:12px; background:#0F5C3E; padding:5px 12px; border-radius:20px; border:1px solid #2ECC71; color:white;">🟢 Real-time | ESP32 Connected (Demo)</div>'
+    esp32_badge = "🟢 Real-time | ESP32 Connected (Demo)"
+    badge_color = "#0F5C3E"
+    border_color = "#2ECC71"
 else:
-    esp32_status_html = '<div style="font-size:12px; background:#7A1F2A; padding:5px 12px; border-radius:20px; border:1px solid #FF4D5A; color:white;">🔴 Not Connected - Waiting for ESP32</div>'
+    esp32_badge = "🔴 Not Connected - Waiting for ESP32"
+    badge_color = "#7A1F2A"
+    border_color = "#FF4D5A"
 
 st.markdown(f"""
-<div class="main-header">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-        <div>
-            <div style="font-size:22px; font-weight:800;">⛏ Mining Fleet Optimization Dashboard</div>
-            <div style="font-size:12px; margin-top:3px; color:#A8C6F0;">IoT-Integrated Mining Fleet - Live Ready Architecture | Realistic Operations</div>
-        </div>
-        <div style="text-align:right;">
-            {esp32_status_html}
-            <div style="font-size:10px; margin-top:6px; color:#8AB4F8;">Prototype - Sensor Setup & Working</div>
-        </div>
-    </div>
+<div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+    <div style="font-size:12px; background:{badge_color}; padding:6px 14px; border-radius:20px; border:1px solid {border_color}; color:white;">{esp32_badge}</div>
 </div>
 """, unsafe_allow_html=True)
 
