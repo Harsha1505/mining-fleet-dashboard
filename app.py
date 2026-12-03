@@ -1,3 +1,4 @@
+
 import streamlit as st
 import pandas as pd
 import plotly.express as px
@@ -31,8 +32,9 @@ def img_to_base64(path):
 def render_real_mine():
     dumper_b64 = img_to_base64("dumper_real.png")
     exc_b64 = img_to_base64("excavator_real.png")
+    crusher_b64 = img_to_base64("crusher_real.png")
     if not dumper_b64 or not exc_b64:
-        st.warning("Upload dumper_real.png and excavator_real.png to GitHub for realistic view. Showing placeholder.")
+        st.warning("Upload dumper_real.png, excavator_real.png, crusher_real.png to GitHub for realistic view. Showing placeholder.")
         html = '''
         <style>.mine{background:#d7c4a0;border-radius:18px;border:3px solid #3e2723;height:200px;position:relative;overflow:hidden}.road{position:absolute;bottom:40px;left:0;width:100%;height:40px;background:#3a3a3a}.truck{position:absolute;bottom:75px;font-size:40px;animation:driveReal linear infinite}@keyframes driveReal{0%{left:-80px}100%{left:110%}}</style>
         <div class="mine"><div class="road"></div><div class="truck" style="animation-duration:8s;">TRUCK</div></div>
@@ -40,25 +42,28 @@ def render_real_mine():
         components.html(html, height=250)
         return
 
+    crusher_html = f'<img src="data:image/png;base64,{crusher_b64}" style="position:absolute;bottom:75px;right:1%;width:210px;z-index:10;filter:drop-shadow(3px 3px 5px rgba(0,0,0,0.5));"/>' if crusher_b64 else ""
+
     html = f'''
     <style>
     .mine{{background:linear-gradient(to bottom,#d7c4a0 0%,#b89a6a 25%,#8d6e4f 26%,#4e342e 100%);border-radius:18px;border:3px solid #3e2723;height:300px;position:relative;overflow:hidden}}
     .road{{position:absolute;bottom:40px;left:0;width:100%;height:56px;background:#3a3a3a;border-top:5px solid #1a1a1a;border-bottom:5px solid #1a1a1a}}
     .road-line{{position:absolute;bottom:63px;left:0;width:100%;height:5px;background:repeating-linear-gradient(90deg,#ffeb3b 0 45px,transparent 45px 90px)}}
-    .exc-img{{position:absolute;bottom:75px;left:2%;width:230px;z-index:10;filter:drop-shadow(4px 4px 6px rgba(0,0,0,0.5))}}
-    .dumper-real{{position:absolute;bottom:85px;width:190px;z-index:9;animation:driveReal linear infinite;filter:drop-shadow(3px 5px 4px rgba(0,0,0,0.6))}}
+    .exc-img{{position:absolute;bottom:75px;left:1%;width:220px;z-index:10;filter:drop-shadow(4px 4px 6px rgba(0,0,0,0.5))}}
+    .dumper-real{{position:absolute;bottom:85px;width:185px;z-index:9;animation:driveReal linear infinite;filter:drop-shadow(3px 5px 4px rgba(0,0,0,0.6))}}
     @keyframes driveReal{{0%{{left:-220px}}100%{{left:110%}}}}
-    .label{{position:absolute;top:12px;font-weight:800;font-size:12px;background:rgba(255,255,255,0.92);padding:5px 10px;border-radius:14px;border:1px solid #000;font-family:sans-serif}}
+    .label{{position:absolute;top:10px;font-weight:800;font-size:12px;background:rgba(255,255,255,0.92);padding:5px 10px;border-radius:14px;border:1px solid #000;font-family:sans-serif}}
     </style>
     <div class="mine">
         <div class="label" style="left:10px;">PIT - CAT 6060 LOADING</div>
-        <div class="label" style="left:42%;">HAUL ROAD - FORWARD</div>
-        <div class="label" style="right:10px;">CRUSHER</div>
+        <div class="label" style="left:40%;">HAUL ROAD - FORWARD</div>
+        <div class="label" style="right:10px;">CRUSHER C1 - DUMPING</div>
         <div class="road"></div><div class="road-line"></div>
         <img src="data:image/png;base64,{exc_b64}" class="exc-img"/>
+        {crusher_html}
         <div class="dumper-real" style="animation-duration:8s;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;"/></div>
-        <div class="dumper-real" style="animation-duration:11s;animation-delay:-3.5s;bottom:78px;width:175px;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;"/></div>
-        <div class="dumper-real" style="animation-duration:9.2s;animation-delay:-7s;width:185px;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;"/></div>
+        <div class="dumper-real" style="animation-duration:11s;animation-delay:-3.5s;bottom:78px;width:170px;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;"/></div>
+        <div class="dumper-real" style="animation-duration:9.2s;animation-delay:-7s;width:180px;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;"/></div>
     </div>
     '''
     components.html(html, height=330)
@@ -102,4 +107,4 @@ else:
     else:
         st.success("Fleet flow optimal")
 
-st.caption("v5.1 Realistic Lightweight | Forward Haulage | Exact Decision Support")
+st.caption("v5.2 Complete Realistic Mine | Dumper + Excavator + Crusher | Forward Haulage")
