@@ -11,8 +11,6 @@ st.set_page_config(page_title="Mining Fleet Dashboard", page_icon="⛏", layout=
 
 st.markdown("""
 <style>
-    .top-title { background: linear-gradient(90deg, #0A2F5C 0%, #123C73 50%, #1E4A8A 100%); padding: 16px 25px; border-radius: 0 0 16px 16px; color: white; border-bottom: 3px solid #FF6B35; box-shadow: 0 4px 20px rgba(0,0,0,0.5); margin: -75px -75px 15px -75px; }
-
     .stApp { background: linear-gradient(135deg, #0A1929 0%, #0F2F4F 100%); }
     .main-header {
         background: linear-gradient(90deg, #0A2F5C 0%, #123C73 100%);
@@ -31,11 +29,6 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # TITLE ON TOP - Broad header
-mode_check = st.session_state.get('mode_temp', 0)
-# ESP32 Status for top header
-# Default red, will update after mode selection
-# Top header clean - no badge, badge only below mode selector
-
 st.markdown("""
 <div style="background: linear-gradient(90deg, #081E3A 0%, #0A2F5C 30%, #123C73 70%, #1A4A8A 100%); padding: 22px 32px; border-radius: 14px; color: white; border: 2px solid #1E4A8A; border-left: 6px solid #FF6B35; box-shadow: 0 6px 25px rgba(0,0,0,0.5); margin-bottom: 18px;">
     <div style="display:flex; align-items:center; gap:14px;">
@@ -51,7 +44,6 @@ st.markdown("""
 mode = st.radio("Select Operation Mode:", ["Live Sensor Mode (Default)", "Demo Simulation Mode"], index=0, horizontal=True)
 is_demo = "Demo" in mode
 
-# Update ESP32 badge below title via second header status line
 if is_demo:
     esp32_badge = "🟢 Real-time | ESP32 Connected (Demo)"
     badge_color = "#0F5C3E"
@@ -73,7 +65,7 @@ def get_image_base64(file_name):
         with open(file_name, "rb") as f: return base64.b64encode(f.read()).decode()
     except: return None
 
-def render_mine():
+def render_mine(is_demo_mode):
     dumper_b64 = get_image_base64("dumper_small.png") or get_image_base64("dumper_real.png")
     exc_b64 = get_image_base64("excavator_small.png") or get_image_base64("excavator_real.png")
     crusher_b64 = get_image_base64("crusher_small.png") or get_image_base64("crusher_real.png")
@@ -81,6 +73,30 @@ def render_mine():
         st.warning("Upload dumper_small.png, excavator_small.png, crusher_small.png")
         return
     crusher_tag = f'<img src="data:image/png;base64,{crusher_b64}" style="position:absolute;bottom:68px;right:0.5%;width:235px;z-index:10;filter:drop-shadow(0 0 12px rgba(0,0,0,0.7)) drop-shadow(0 0 20px rgba(255,120,40,0.3)) brightness(1.05));" />' if crusher_b64 else ""
+
+    if is_demo_mode:
+        # DEMO MODE - Trucks RUNNING with animation
+        trucks_html = f"""
+        <div style="position:absolute;bottom:94px;width:195px;z-index:9;animation: driveTruck 7s linear infinite;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;" /></div>
+        <div style="position:absolute;bottom:89px;width:185px;z-index:9;animation: driveTruck 10s linear infinite;animation-delay:-2.5s;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;" /></div>
+        <div style="position:absolute;bottom:97px;width:180px;z-index:9;animation: driveTruck 8.5s linear infinite;animation-delay:-5s;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;" /></div>
+        """
+        overlay_html = ""
+    else:
+        # LIVE MODE - Trucks NOT RUNNING - parked at pit, waiting for ESP32
+        trucks_html = f"""
+        <div style="position:absolute;bottom:94px;left:20%;width:195px;z-index:9;opacity:0.5;filter: grayscale(0.6);"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;" /></div>
+        <div style="position:absolute;bottom:89px;left:35%;width:185px;z-index:9;opacity:0.4;filter: grayscale(0.7);"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;" /></div>
+        """
+        overlay_html = """
+        <div style="position:absolute;top:50%;left:50%;transform:translate(-50%, -50%);background:rgba(0,0,0,0.85);border:2px dashed #FF4D5A;border-radius:16px;padding:18px 28px;text-align:center;z-index:30;box-shadow:0 8px 25px rgba(0,0,0,0.6);">
+            <div style="font-size:36px;">📡</div>
+            <div style="font-size:16px;font-weight:800;color:#FF8E8E;margin-top:8px;">Waiting for ESP32 to Run Machinery</div>
+            <div style="font-size:11px;color:#FFB4B4;margin-top:6px;line-height:1.4;">Dumpers parked - Will start moving when ESP32 connects<br>IR sensors will trigger real-time movement</div>
+            <div style="margin-top:10px;background:#1A2F4F;padding:6px 10px;border-radius:8px;font-size:10px;color:#8AB4F8;">🔴 Status: STANDBY - No movement until ESP32 data</div>
+        </div>
+        """
+
     html = f"""
     <div style="background: radial-gradient(ellipse at 18% 18%, rgba(255,240,100,0.95) 0%, rgba(255,200,50,0.6) 12%, rgba(255,120,40,0.4) 25%, transparent 48%), radial-gradient(ellipse at 78% 12%, rgba(255,180,120,0.7) 0%, rgba(255,100,150,0.35) 30%, transparent 55%), linear-gradient(to bottom, #FF7A3D 0%, #FF8E53 12%, #FF6B9D 28%, #C94C8C 42%, #8E4585 58%, #5D3A7A 75%, #FF9A5C 88%, #E8B86C 100%); border-radius:20px; border:3px solid #1E3A5F; height:380px; position:relative; overflow:hidden; box-shadow:0 10px 35px rgba(0,0,0,0.6);">
         <div style="position:absolute;top:18px;left:16%;width:75px;height:75px;background:radial-gradient(circle, #FFFFCC 0%, #FFEE88 20%, #FFD700 40%, #FF8C00 75%, #FF6B35 100%);border-radius:50%;box-shadow:0 0 20px #FFD700, 0 0 45px #FF8E53, 0 0 80px #FF6B35;z-index:1;"></div>
@@ -94,9 +110,8 @@ def render_mine():
         <div style="position:absolute;bottom:80px;left:0;width:100%;height:35px;background: linear-gradient(to top, rgba(255,160,60,0.35), transparent); z-index:4;"></div>
         <img src="data:image/png;base64,{exc_b64}" style="position:absolute;bottom:92px;left:0.8%;width:255px;z-index:10;filter: drop-shadow(0 6px 18px rgba(0,0,0,0.6)) brightness(1.08);" />
         {crusher_tag}
-        <div style="position:absolute;bottom:94px;width:195px;z-index:9;animation: driveTruck 7s linear infinite;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;" /></div>
-        <div style="position:absolute;bottom:89px;width:185px;z-index:9;animation: driveTruck 10s linear infinite;animation-delay:-2.5s;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;" /></div>
-        <div style="position:absolute;bottom:97px;width:180px;z-index:9;animation: driveTruck 8.5s linear infinite;animation-delay:-5s;"><img src="data:image/png;base64,{dumper_b64}" style="width:100%;" /></div>
+        {trucks_html}
+        {overlay_html}
     </div>
     <style>@keyframes driveTruck{{0%{{left:-240px}}100%{{left:110%}}}}</style>
     """
@@ -117,13 +132,13 @@ def get_demo_data():
     }
     return pd.DataFrame(data)
 
-# RENDER MINE
-render_mine()
+# RENDER MINE - Pass is_demo flag
+render_mine(is_demo)
 st.write("")
 
 # ----- LIVE MODE -----
 if not is_demo:
-    st.markdown('<div style="background: linear-gradient(90deg, #0E3A6E, #1A4A8A); padding:10px 18px; border-radius:10px; color:#FF8E8E; border:1px solid #7A1F2A; font-size:13px; text-align:center;">🔴 LIVE MODE ACTIVE: Waiting for ESP32 / Sensors - No data yet | Decision Support STANDBY</div>', unsafe_allow_html=True)
+    st.markdown('<div style="background: linear-gradient(90deg, #0E3A6E, #1A4A8A); padding:10px 18px; border-radius:10px; color:#FF8E8E; border:1px solid #7A1F2A; font-size:13px; text-align:center;">🔴 LIVE MODE ACTIVE: Waiting for ESP32 / Sensors - No data yet | Decision Support STANDBY | Machinery Movement Paused</div>', unsafe_allow_html=True)
     st.write("")
     
     c1,c2,c3,c4 = st.columns(4)
@@ -149,13 +164,14 @@ if not is_demo:
                 <div style="margin-top:15px; font-size:15px; color:#8AB4F8; font-weight:600;">Waiting for Actual Sensor Data...</div>
                 <div style="margin-top:10px; font-size:11px; color:#5A8AC0; line-height:1.6;">
                     IR sensors: loading point, haul road, crusher<br>
-                    RFID: truck ID &nbsp;|&nbsp; Load Cell: payload<br>
+                    RFID: truck ID | Load Cell: payload<br>
                     Current sensor: energy monitoring<br><br>
                     System will auto-activate when ESP32 connects via Wi-Fi
                 </div>
                 <div style="margin-top:20px; background:#1A2F4F; padding:10px; border-radius:8px; font-size:10px; color:#6CA0E0;">
                     🔴 ESP32 Status: Not Connected<br>
-                    📍 Awaiting IR/RFID data...
+                    📍 Awaiting IR/RFID data...<br>
+                    🚛 Dumpers parked until ESP32 connects
                 </div>
             </div>
         </div>
@@ -180,8 +196,7 @@ if not is_demo:
         """, unsafe_allow_html=True)
 
 else:
-    # ----- DEMO MODE -----
-    st.markdown('<div style="background: linear-gradient(90deg, #0F5C3E, #14966B); padding:10px 18px; border-radius:10px; color:white; border:1px solid #2ECC71; font-size:13px; text-align:center;">🟢 DEMO SIMULATION ACTIVE - Realistic Fleet Working | Production-Loss Analysis Active</div>', unsafe_allow_html=True)
+    st.markdown('<div style="background: linear-gradient(90deg, #0F5C3E, #14966B); padding:10px 18px; border-radius:10px; color:white; border:1px solid #2ECC71; font-size:13px; text-align:center;">🟢 DEMO SIMULATION ACTIVE - Realistic Fleet Working | Production-Loss Analysis Active | Trucks Running</div>', unsafe_allow_html=True)
     st.write("")
     df = get_demo_data()
     
@@ -200,7 +215,6 @@ else:
     st.write("")
     left, right = st.columns([1.2, 1])
     with left:
-        # FIXED: All equipment rows INSIDE the card
         equipment_html = ""
         colors = {"Working":"#0E3A6E", "Hauling":"#0E3A6E", "Waiting (Crusher Queue)":"#4A1F2A", "Loading":"#0E3A6E", "Running":"#0E3A6E"}
         icons = {"E1":"🟢 Excavator", "T1":"🔵 Truck 1", "T2":"🔴 Truck 2", "T3":"⚪ Truck 3", "C1":"🟣 Crusher"}
@@ -209,7 +223,6 @@ else:
             icon_name = icons.get(row["Equipment"], row["Equipment"])
             equipment_html += f'<div class="equipment-row" style="background:{bg};"><span>{icon_name}</span><span style="color:#4FC3F7;">{row["Status"]}</span></div>'
 
-        # Production trend
         now = datetime.now()
         times = [now - timedelta(hours=i) for i in range(12,0,-1)]
         actual = [8200 + random.randint(-400,600) for _ in times]
@@ -265,24 +278,17 @@ else:
         </div>
         """, unsafe_allow_html=True)
 
-# ----- DOWNLOAD SECTION -----
 st.write("---")
 st.header("📥 Download Production Data")
-
 df_all = get_demo_data()
 df_dumper = df_all[df_all["Type"]=="Dump Truck"]
 df_exc = df_all[df_all["Type"]=="Excavator"]
-
 col1, col2, col3, col4 = st.columns(4)
-with col1:
-    st.download_button("📄 Full Fleet Data (CSV)", df_all.to_csv(index=False), "mining_fleet_full_data.csv", "text/csv")
-with col2:
-    st.download_button("🚛 Dumper Data (CSV)", df_dumper.to_csv(index=False), "dumper_data.csv", "text/csv")
-with col3:
-    st.download_button("🏗 Excavator Data (CSV)", df_exc.to_csv(index=False), "excavator_data.csv", "text/csv")
+with col1: st.download_button("📄 Full Fleet Data (CSV)", df_all.to_csv(index=False), "mining_fleet_full_data.csv", "text/csv")
+with col2: st.download_button("🚛 Dumper Data (CSV)", df_dumper.to_csv(index=False), "dumper_data.csv", "text/csv")
+with col3: st.download_button("🏗 Excavator Data (CSV)", df_exc.to_csv(index=False), "excavator_data.csv", "text/csv")
 with col4:
-    # Production summary
     prod_summary = pd.DataFrame({"Metric":["Production","Target","Loss","Equipment Utilization","Idle Time","Energy"], "Value":["8250 t/day","10000 t/day","-18% (1750 t/day)","72%","18%","1240 kWh"], "Source":["IR+LoadCell","Setpoint","Calculated","RFID+IR","IR Sensors","ACS712"]})
     st.download_button("📊 Production Summary (CSV)", prod_summary.to_csv(index=False), "production_summary.csv", "text/csv")
 
-st.caption("v9 Fixed | Title Normal | ESP32 RED when not connected | Live Equipment Status Fixed | Download Options | Sunset Mine Model Colourful")
+st.caption("v10 Fixed THIS Version | Live Mode Trucks NOT Running - Parked Waiting for ESP32 | Demo Mode Trucks Running | Sunset Mine Colourful")
